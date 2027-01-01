@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Teacher dashboard</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin">
+  <main id="gate" class="cover" hidden>
+    <div class="cover-head"><h1>Teacher dashboard</h1></div>
+    <form id="login" class="card" novalidate hidden>
+      <h2>Sign in</h2>
+      <label for="l-user">Username</label><input id="l-user" autocomplete="username" autocapitalize="none" spellcheck="false">
+      <label for="l-pass">Password</label><input id="l-pass" type="password" autocomplete="current-password">
+      <p class="form-error" role="alert"></p>
+      <button class="btn" type="submit">Sign in</button>
+    </form>
+    <form id="setup" class="card" novalidate hidden>
+      <h2>Create the first administrator</h2>
+      <p>You need the one-time setup code. Then choose your own username and password.</p>
+      <label for="u-code">Setup code</label><input id="u-code" autocomplete="off" spellcheck="false">
+      <label for="u-user">Username</label><input id="u-user" autocomplete="username" autocapitalize="none" spellcheck="false">
+      <label for="u-pass">Password (10 characters or more)</label><input id="u-pass" type="password" autocomplete="new-password">
+      <p class="form-error" role="alert"></p>
+      <button class="btn" type="submit">Create administrator</button>
+    </form>
+  </main>
+
+  <div id="app" hidden>
+    <header class="top">
+      <div><h1 id="title"></h1><p id="school"></p></div>
+      <p id="who"></p>
+      <button class="btn on-blue" id="logout">Sign out</button>
+    </header>
+    <nav class="tabs" aria-label="Dashboard sections">
+      <button data-tab="students" aria-current="page">Students</button>
+      <button data-tab="stats">Statistics</button>
+      <button data-tab="alerts">Activity</button>
+      <button data-tab="settings" id="tab-settings">Settings</button>
+    </nav>
+    <p id="flash" role="status"></p>
+
+    <section id="p-students">
+      <p class="counts" id="counts"></p>
+      <div class="filters">
+        <label>Search by roll number or name <input id="search" type="search" autocomplete="off"></label>
+        <label>Show <select id="filter">
+          <option value="all">All students</option><option value="submitted">Completed</option><option value="pending">Pending</option>
+          <option value="in_progress">In progress now</option><option value="duplicates">With duplicate attempts</option></select></label>
+        <button class="btn" id="csv">Download results (CSV)</button>
+      </div>
+      <div class="scroll"><table>
+        <thead><tr><th>Roll</th><th>Name</th><th>Class</th><th>Status</th><th>Answered</th><th>Marks</th><th>Percent</th><th>Time taken</th><th>Submitted</th><th>Duplicates</th><th>Left page</th><th>Sheet</th><th><span class="sr">Details</span></th></tr></thead>
+        <tbody id="rows"></tbody></table></div>
+      <div id="missing"></div>
+    </section>
+
+    <section id="p-stats" hidden><div id="stats"></div></section>
+    <section id="p-alerts" hidden>
+      <div class="filters"><label>Show <select id="ev-filter">
+        <option value="">Everything</option><option value="duplicate">Duplicate attempts</option><option value="left_page">Left the exam page</option><option value="resum">Continued or wrong exam code</option></select></label></div>
+      <div class="scroll"><table><thead><tr><th>Time</th><th>Roll</th><th>What happened</th><th>Details</th></tr></thead><tbody id="events"></tbody></table></div>
+    </section>
+
+    <section id="p-settings" hidden>
+      <form id="set" class="card">
+        <h2>Exam</h2>
+        <label for="x-school">School name</label><input id="x-school" maxlength="100">
+        <label for="x-title">Exam title</label><input id="x-title" maxlength="100">
+        <label class="tick"><input type="checkbox" id="x-open"> Exam is open. Students can register and start.</label>
+        <label class="tick"><input type="checkbox" id="x-roster-only"> Only roll numbers on my class list can register.</label>
+        <label for="x-roster">Class list: one student on each line, roll number then name</label>
+        <textarea id="x-roster" rows="7" placeholder="1, Ayesha Khan&#10;2, Bilal Ahmed"></textarea>
+        <h2>Results</h2>
+        <label for="x-mode">When students see their marks</label>
+        <select id="x-mode"><option value="immediate">As soon as they submit</option><option value="after_all">After every student has finished</option><option value="hidden">Never. I will tell them.</option></select>
+        <label class="tick"><input type="checkbox" id="x-answers"> Also show right and wrong answers with the marks.</label>
+        <p class="small">Turn this on only after the whole class has finished, because it shows the right answers.</p>
+        <p class="form-error" role="alert"></p>
+        <button class="btn" type="submit">Save settings</button>
+      </form>
+      <form id="sheet" class="card">
+        <h2>Google Sheet</h2>
+        <p id="sheet-state"></p>
+        <label for="x-url">Web app URL from Apps Script</label><input id="x-url" placeholder="https://script.google.com/macros/s/.../exec" spellcheck="false">
+        <label for="x-key">Secret key to save in the sheet</label>
+        <div class="key-row"><input id="x-key" type="password" readonly><button class="btn plain" type="button" id="copy-key">Copy key</button></div>
+        <p class="form-error" role="alert"></p>
+        <div class="row"><button class="btn" type="submit">Save sheet link</button><button class="btn plain" type="button" id="sync">Send waiting results now</button></div>
+      </form>
+      <div class="card">
+        <h2>People who can sign in</h2>
+        <ul id="staff"></ul>
+        <form id="add-staff">
+          <label for="a-user">New username</label><input id="a-user" autocomplete="off" autocapitalize="none" spellcheck="false">
+          <label for="a-pass">Password for them (10 characters or more)</label><input id="a-pass" type="password" autocomplete="new-password">
+          <label for="a-role">They can</label><select id="a-role"><option value="viewer">Only look at results</option><option value="admin">Change everything</option></select>
+          <p class="form-error" role="alert"></p>
+          <button class="btn plain" type="submit">Add person</button>
+        </form>
+        <form id="change-pass">
+          <h3>Change my password</h3>
+          <input class="sr" tabindex="-1" aria-hidden="true" autocomplete="username" id="c-user">
+          <label for="c-old">Current password</label><input id="c-old" type="password" autocomplete="current-password">
+          <label for="c-new">New password</label><input id="c-new" type="password" autocomplete="new-password">
+          <p class="form-error" role="alert"></p>
+          <button class="btn plain" type="submit">Change password</button>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <dialog id="dlg" aria-labelledby="dlg-h"><h2 id="dlg-h"></h2><div id="dlg-body"></div><div class="row"><button class="btn plain" id="dlg-close">Close</button></div></dialog>
+  <script src="admin.js"></script>
+</body>
+</html>

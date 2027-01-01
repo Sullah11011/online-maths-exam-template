@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Grade 3 Mathematics Examination</title>
+  <meta name="description" content="Grade 3 Mathematics online examination">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#1d3c8f">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/andika-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <noscript><p class="plain-note">This exam needs JavaScript. Please ask your teacher for help.</p></noscript>
+  <p id="net" class="net" role="status" hidden>No internet. Your answers are kept here. Trying again.</p>
+
+  <!-- 1. Registration: the label on the front of a maths copy -->
+  <main id="screen-register" class="screen cover" hidden>
+    <div class="cover-head">
+      <h1 data-title>Grade 3 Mathematics Examination</h1>
+      <p>Fill in the label to begin.</p>
+    </div>
+    <form id="register" class="label" novalidate autocomplete="off">
+      <div class="line wide"><label for="f-name">Name</label><input id="f-name" name="name" maxlength="80" required autocapitalize="words" spellcheck="false"></div>
+      <div class="line"><label for="f-roll">Roll number</label><input id="f-roll" name="roll" maxlength="20" required autocapitalize="characters" spellcheck="false"></div>
+      <div class="line"><label for="f-class">Class</label><input id="f-class" name="class" maxlength="30" value="Grade 3" required></div>
+      <div class="line"><label for="f-section">Section</label><input id="f-section" name="section" maxlength="30" required></div>
+      <div class="line wide"><label for="f-school">School</label><input id="f-school" name="school" maxlength="100" required></div>
+      <p class="form-error wide" role="alert"></p>
+      <button class="btn big wide" type="submit">Next</button>
+    </form>
+    <div class="cover-foot">
+      <p>Did your exam close by mistake?</p>
+      <button class="btn on-blue" type="button" id="open-resume">Continue my exam</button>
+    </div>
+  </main>
+
+  <!-- 2. Instructions -->
+  <main id="screen-ready" class="screen page" hidden>
+    <div class="sheet narrow">
+      <h1>Read this before you start</h1>
+      <div class="code-box" id="code-box">
+        <p>Write this exam code on paper. You need it if your computer stops.</p>
+        <p class="code" id="my-code"></p>
+      </div>
+      <ul class="rules">
+        <li><b id="r-count">40 questions</b> for <b id="r-marks">100 marks</b>.</li>
+        <li>You have <b id="r-total">2 hours</b> for the whole exam.</li>
+        <li>You have <b id="r-each">3 minutes</b> for each question. When the pencil is used up, the next question opens.</li>
+        <li>You can press <b>Back</b> if that question still has time left.</li>
+        <li>Your answers are saved as you go.</li>
+        <li>Stay on this page. Your teacher can see if you leave it.</li>
+        <li>You can take this exam <b>one time only</b>.</li>
+      </ul>
+      <label class="ready"><input type="checkbox" id="ready-check"> <span>I have read this and I am ready.</span></label>
+      <p class="form-error" role="alert" id="start-error"></p>
+      <button class="btn big" id="start" disabled>Start my exam</button>
+    </div>
+  </main>
+
+  <!-- 3. Examination -->
+  <div id="screen-exam" class="screen exam" hidden>
+    <header class="bar">
+      <div class="bar-school"><p data-school></p><h1 data-title></h1></div>
+      <div class="bar-student"><p id="s-name"></p><p id="s-roll"></p></div>
+      <div class="bar-clock"><p id="clock-label">Whole exam</p><p class="clock" id="total-clock" role="timer" aria-labelledby="clock-label">2:00:00</p></div>
+    </header>
+
+    <main class="desk">
+      <section class="sheet question" aria-labelledby="q-prompt">
+        <div class="pencil-row">
+          <div class="pencil" id="pencil" aria-hidden="true"><i class="rubber"></i><i class="band"></i><i class="wood" id="pencil-body"></i><i class="tip"></i></div>
+          <p class="q-clock"><b id="q-clock" role="timer" aria-label="Time left for this question">3:00</b> <span>for this question</span></p>
+        </div>
+        <p id="warn" class="warn" role="alert"></p>
+        <div class="margin">
+          <p class="q-num"><span class="sr">Question </span><span id="q-num">1</span></p>
+          <p class="q-marks" id="q-marks"></p>
+        </div>
+        <div class="work">
+          <p class="topic" id="q-topic"></p>
+          <h2 id="q-prompt" tabindex="-1"></h2>
+          <div id="q-art"></div>
+          <div id="q-answer"></div>
+          <p class="saved" id="saved" role="status"></p>
+        </div>
+        <nav class="turn" aria-label="Move between questions">
+          <button class="btn plain big" id="prev">Back</button>
+          <button class="btn big" id="next">Next</button>
+        </nav>
+      </section>
+
+      <aside class="side">
+        <h2>My questions</h2>
+        <p id="progress-text"></p>
+        <ol class="squares" id="squares"></ol>
+        <ul class="key" aria-hidden="true"><li><i class="sq done"></i>Answered</li><li><i class="sq"></i>Empty</li><li><i class="sq shut"></i>Time over</li></ul>
+        <div class="tools">
+          <button class="btn plain" id="speak">Read it to me</button>
+          <button class="btn plain" id="bigger" aria-pressed="false">Bigger words</button>
+          <button class="btn plain" id="contrast" aria-pressed="false">Strong colours</button>
+        </div>
+        <button class="btn finish big" id="submit">Submit exam</button>
+        <p class="my-code-small" id="code-small"></p>
+      </aside>
+    </main>
+  </div>
+
+  <!-- 4. Finished -->
+  <main id="screen-done" class="screen page" hidden>
+    <div class="sheet narrow done">
+      <h1 id="done-title">Well done. Your exam is submitted.</h1>
+      <p id="done-who"></p>
+      <div id="done-result"></div>
+      <dl class="receipt" id="done-receipt"></dl>
+      <div id="done-review"></div>
+      <button class="btn" id="finish">Close my exam</button>
+      <p class="small">Close it so the next student can use this computer.</p>
+    </div>
+  </main>
+
+  <dialog id="dlg-resume" aria-labelledby="dr-h">
+    <form id="resume" novalidate autocomplete="off">
+      <h2 id="dr-h">Continue my exam</h2>
+      <label for="r-roll">Roll number</label><input id="r-roll" maxlength="20" autocapitalize="characters" spellcheck="false">
+      <label for="r-code">Exam code</label><input id="r-code" maxlength="9" autocapitalize="characters" spellcheck="false">
+      <p class="small">No code? Ask your teacher for a new one.</p>
+      <p class="form-error" role="alert"></p>
+      <div class="row"><button class="btn plain" type="button" data-close>Cancel</button><button class="btn" type="submit">Continue</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-submit" aria-labelledby="ds-h">
+    <h2 id="ds-h">Submit your exam?</h2>
+    <p id="ds-text"></p>
+    <p>You cannot change your answers after this.</p>
+    <p class="form-error" role="alert" id="ds-error"></p>
+    <div class="row"><button class="btn plain big" type="button" data-close>Keep working</button><button class="btn finish big" id="really">Submit exam</button></div>
+  </dialog>
+
+  <dialog id="dlg-away" aria-labelledby="da-h">
+    <h2 id="da-h">Come back to your exam</h2>
+    <p id="da-text"></p>
+    <div class="row"><button class="btn big" id="back-in">Go back to my exam</button></div>
+  </dialog>
+
+  <script src="art.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
